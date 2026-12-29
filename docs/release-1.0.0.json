@@ -1,0 +1,41 @@
+{
+  "image": "ghcr.io/thingspanel/thingspanel-device-connector-frigate@sha256:147f573bf11eae86074090ba94667105ae89c9c9f59c39580c5d7031cbc01ef5",
+  "anonymous_pull": true,
+  "ci_run": "52416222717",
+  "ci_log_checked_for_failures": true,
+  "images": [
+    {
+      "architecture": "amd64",
+      "manifest": "sha256:e95a45dacc12c920375286ad9bb2ab050f8ff71fc8ba0914adab25f7a03f97a5",
+      "config": "sha256:51ab976a7f29bd115c431e1bf88bdb58b6c3944fe4cbabbd1c3f07034a84acba",
+      "binary_sha256": "fa97729a7c3854ec81597da99a970bf8a556777307329f77021fb9b63938ccb7",
+      "binary_matches_local_build": true,
+      "user": "65534:65534",
+      "source_revision": "58ab32bb03df10348e0232385940ffea1e12ed5f"
+    },
+    {
+      "architecture": "arm64",
+      "manifest": "sha256:4ddf18dcba94e474fe833fb31a79b7f17c4f4ffcfc6c416cdab0c23c77daf1f4",
+      "config": "sha256:afcca82abfbb23ef192ce6d1b082f675d353fbe9680c26278b6bd95cc1c1fb78",
+      "binary_sha256": "abedbe7ef6d88e8b4bba2995e092fc7a5ed3c54462c22849fba878f83338752a",
+      "binary_matches_local_build": true,
+      "user": "65534:65534",
+      "source_revision": "58ab32bb03df10348e0232385940ffea1e12ed5f"
+    }
+  ],
+  "version": "1.0.0",
+  "ci_url": "https://github.com/ThingsPanel/thingspanel-device-connector-frigate/actions/runs/52416222717",
+  "runtime_source_commit": "58ab32bb03df10348e0232385940ffea1e12ed5f",
+  "linux_amd64_container": {
+    "user": "65534:65534",
+    "read_only_root": true,
+    "memory_bytes": 134217728,
+    "privileged": false,
+    "health": "ok",
+    "persistent_state_required": true
+  },
+  "linux_arm64_execution": "not tested; image config and binary independently verified",
+  "platform_installation": "blocked: current Agent does not support required persistent state",
+  "platform_rule_action": "not verified",
+  "real_frigate": "not verified"
+}

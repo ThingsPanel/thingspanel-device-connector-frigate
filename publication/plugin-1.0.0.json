@@ -1,0 +1,53 @@
+{
+  "plugin_id": "frigate",
+  "version": "1.0.0",
+  "name": "Frigate 摄像头事件接入",
+  "summary": "发现 Frigate 摄像头，同步处理可用状态，将人车识别、对象结束与区域进出映射为 ThingsPanel 原生设备事件，支持安防场景规则。只读元数据，运行环境需提供持久状态目录。",
+  "repository_url": "https://github.com/ThingsPanel/thingspanel-device-connector-frigate",
+  "documentation_url": "https://github.com/ThingsPanel/thingspanel-device-connector-frigate/blob/v1.0.0/README.md",
+  "image": "ghcr.io/thingspanel/thingspanel-device-connector-frigate@sha256:147f573bf11eae86074090ba94667105ae89c9c9f59c39580c5d7031cbc01ef5",
+  "architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "license": "MIT (connector); Apache-2.0 SDK; third-party notices included",
+  "category": "device",
+  "changelog": "首次发布：摄像头发现、状态、人车对象及区域事件、持久去重和断线恢复。合成输入与受限容器验证通过，真实厂商环境和正式签名安装另行补验。",
+  "content": {
+    "use_cases": [
+      "园区、门店和家庭安防中的人车识别事件联动",
+      "按摄像头区域进入、离开与对象结束触发 ThingsPanel 场景规则"
+    ],
+    "prerequisites": [
+      "已有启用 MQTT 的 Frigate，插件能访问 HTTP API 与 MQTT broker",
+      "运行环境提供独占持久 /data 目录和平台签发的托管运行身份；需由部署维护方确认安装器支持持久状态",
+      "配置 Frigate 只读 MQTT 订阅账号；认证 HTTP 入口使用有效 Bearer JWT，到期后更新接入点",
+      "ThingsPanel 应支持原生设备事件和 source_event_id 去重，并配置相应物模型事件标识"
+    ],
+    "setup_steps": [
+      "部署插件并注入实例 ID、服务标识 frigate、平台后端、设备 MQTT 和托管运行身份",
+      "创建 Frigate 接入点，填写 HTTP 地址、认证信息、MQTT 地址与 topic_prefix",
+      "发现并绑定摄像头，在设备物模型配置 object_start、object_update、object_end、zone_enter、zone_exit",
+      "为 object_start 设置人车标签条件，为区域事件设置 zone 条件并选择规则动作",
+      "查看可用状态与规则动作记录；对处理状态添加稳定时长以减少短暂重启造成的抖动提醒"
+    ],
+    "faq": [
+      {
+        "question": "同一个对象为什么会有多条消息？",
+        "answer": "Frigate 会在快照改善或区域变化时更新同一对象。插件区分首次识别、更新和结束，重复与旧消息不会重新产生首次识别。一次性入侵提醒通常使用 object_start。"
+      },
+      {
+        "question": "断线期间的事件会全部补齐吗？",
+        "answer": "持久 MQTT 会话可在 broker 保留会话且上游 QoS1 时重投未确认消息。插件会补查已知对象的实际结束时间；未观察到的新识别和中间区域进出不保证补齐。"
+      },
+      {
+        "question": "是否需要接管视频流或存储？",
+        "answer": "不需要。插件只接收摄像头状态及识别事件元数据，媒体继续由现有 Frigate 及播放系统处理。"
+      },
+      {
+        "question": "本版验证范围是什么？",
+        "answer": "已用合成 HTTP/MQTT 人车事件验证映射、去重、结束与故障恢复，并通过受限容器测试。真实摄像头识别、正式签名安装和平台规则动作另行验收。"
+      }
+    ]
+  }
+}

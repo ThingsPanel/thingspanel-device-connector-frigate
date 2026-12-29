@@ -1,0 +1,13 @@
+{
+  "plugin_id": "frigate",
+  "version": "1.0.0",
+  "category": "device",
+  "domain": "安防消防（人车识别事件）",
+  "submission_status": "not_submitted",
+  "submission_id": null,
+  "reason": "HORIZON_ACCESS_TOKEN not available to publisher MCP in this session; no authorized contributor credential found",
+  "authenticated_preflight": "not run",
+  "public_catalog_matches": [],
+  "self_approved": false,
+  "payload_sha256": "31146c88807833c15e4d29e47f504956a7f36b55e2ec7c83c2b81d4b5ac5ff34"
+}

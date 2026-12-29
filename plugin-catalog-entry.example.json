@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "kind": "service",
   "description": "Frigate read-only camera detection metadata; requires persistent /data, current Agent integration requires maintainer support",
-  "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "image_id": "sha256:afcca82abfbb23ef192ce6d1b082f675d353fbe9680c26278b6bd95cc1c1fb78",
   "image_platform": "linux/arm64",
   "entrypoint": "/app",
   "args": [],

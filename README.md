@@ -55,7 +55,7 @@ docker run -d --name thingspanel-frigate --read-only --user 65534:65534 \
   --cap-drop ALL --security-opt no-new-privileges --memory 128m --cpus 0.25 \
   --mount type=volume,source=thingspanel-frigate-state,target=/data \
   --env-file /secure/frigate-runtime.env \
-  IMAGE_AT_VERIFIED_DIGEST
+  ghcr.io/thingspanel/thingspanel-device-connector-frigate@sha256:147f573bf11eae86074090ba94667105ae89c9c9f59c39580c5d7031cbc01ef5
 ```
 
 运行参数包括 `CONNECTOR_SERVICE_IDENTIFIER=frigate`、唯一 `CONNECTOR_INSTANCE_ID`、`THINGSPANEL_BACKEND_URL`、`TP_MQTT_BROKER`、`TP_PLUGIN_RUNTIME_TOKEN_FILE` 或受控环境中的 token。凭据文件须以只读方式安全注入。`/health` 在 9001；可由受控 Docker 网络访问，不要求暴露到公网。

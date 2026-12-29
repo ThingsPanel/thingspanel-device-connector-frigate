@@ -6,7 +6,7 @@ metadata:
   connectorKey: frigate
   version: "1.0.0"
 spec:
-  image: ghcr.io/thingspanel/thingspanel-device-connector-frigate:1.0.0
+  image: ghcr.io/thingspanel/thingspanel-device-connector-frigate@sha256:147f573bf11eae86074090ba94667105ae89c9c9f59c39580c5d7031cbc01ef5
   httpPort: 9001
   healthCheckPath: /health
   mqttTopicPrefix: "plugin/frigate/"
