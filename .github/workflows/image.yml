@@ -26,14 +26,17 @@ jobs:
           id
           sudo apt-get update -qq
           sudo apt-get install -y -qq mosquitto
+          # The system service executable is confined to its installed config
+          # paths on Ubuntu. Run a private test copy with private fixtures.
+          install -m 0755 "$(command -v mosquitto)" "$RUNNER_TEMP/frigate-test-mosquitto"
           printf 'listener 59283 127.0.0.1\nallow_anonymous true\npersistence false\n' > "$RUNNER_TEMP/frigate-mosquitto.conf"
-          mosquitto -c "$RUNNER_TEMP/frigate-mosquitto.conf" > "$RUNNER_TEMP/frigate-mosquitto.log" 2>&1 &
+          "$RUNNER_TEMP/frigate-test-mosquitto" -c "$RUNNER_TEMP/frigate-mosquitto.conf" > "$RUNNER_TEMP/frigate-mosquitto.log" 2>&1 &
           broker_pid=$!
           ready=0
           for i in $(seq 1 30); do if bash -c 'echo >/dev/tcp/127.0.0.1/59283' 2>/dev/null; then ready=1; break; fi; sleep 0.2; done
           if test "$ready" != 1; then cat "$RUNNER_TEMP/frigate-mosquitto.log"; exit 1; fi
           trap 'kill "$broker_pid" 2>/dev/null || true' EXIT
-          GOMAXPROCS=2 FRIGATE_TEST_MQTT=tcp://127.0.0.1:59283 FRIGATE_TEST_BROKER_BIN=$(command -v mosquitto) go test -race -count=1 -v ./... | tee "$RUNNER_TEMP/frigate-tests.txt"
+          GOMAXPROCS=2 FRIGATE_TEST_MQTT=tcp://127.0.0.1:59283 FRIGATE_TEST_BROKER_BIN="$RUNNER_TEMP/frigate-test-mosquitto" go test -race -count=1 -v ./... | tee "$RUNNER_TEMP/frigate-tests.txt"
           go vet ./...
       - name: Compile both architectures and collect notices
         run: |
