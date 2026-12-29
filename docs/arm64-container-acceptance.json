@@ -1,0 +1,19 @@
+{
+  "image_id": "sha256:afcca82abfbb23ef192ce6d1b082f675d353fbe9680c26278b6bd95cc1c1fb78",
+  "architecture": "linux/arm64",
+  "negative_no_mount_exit": 1,
+  "negative_error": "persistent writable FRIGATE_STATE_DIR is required",
+  "positive_after_restart_health": {
+    "instanceID": "frigate-b2-positive",
+    "serviceIdentifier": "frigate",
+    "status": "ok"
+  },
+  "persistent_probe_sha256": "09b1bd28b7b11b776789b3a75fd3893b1a614c6f2349c70e22d0dd7ab2e3c852",
+  "user": "65534:65534",
+  "read_only": true,
+  "memory_bytes": 134217728,
+  "nano_cpus": 250000000,
+  "privileged": false,
+  "volume": "tp-frigate-b2-state",
+  "scope": "exact released ARM64 image config and rootfs; explicit private persistent volume, not signed installation"
+}

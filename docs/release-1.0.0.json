@@ -34,8 +34,28 @@
     "health": "ok",
     "persistent_state_required": true
   },
-  "linux_arm64_execution": "not tested; image config and binary independently verified",
+  "linux_arm64_execution": {
+    "health": "ok",
+    "exact_original_config_id": "sha256:afcca82abfbb23ef192ce6d1b082f675d353fbe9680c26278b6bd95cc1c1fb78",
+    "read_only_root": true,
+    "explicit_private_persistent_volume": true,
+    "persistent_probe_survives_restart": true,
+    "no_mount_startup_exit": 1,
+    "load_method": "original OCI manifest/config and compressed/uncompressed layer hashes verified, then Docker archive imported without changing daemon network"
+  },
   "platform_installation": "blocked: current Agent does not support required persistent state",
-  "platform_rule_action": "not verified",
-  "real_frigate": "not verified"
+  "platform_rule_action": "not verified: active/enabled MQTT direct device authenticated, but tenant/device-scoped event and telemetry ingress receipts 0, event_datas 0, dedicated scene executions 0; platform ingress route/worker needs owner inspection",
+  "real_frigate": "not verified: upstream 0.18.4 pull stalled for about 12 minutes; only task-owned pull stopped, no upstream container created",
+  "additional_vehicle_ci": {
+    "url": "https://github.com/ThingsPanel/thingspanel-device-connector-frigate/actions/runs/52416922153",
+    "actual_log": "PASS including vehicle rule parameter fixture and all MQTT fault tests",
+    "runtime_code_difference": "none; additional test and docs only"
+  },
+  "marketplace": {
+    "id": "df9f777d-9fff-4cfa-b2d7-2170bf2bed3b",
+    "status": "pending",
+    "category": "device",
+    "input_differences": [],
+    "approved": false
+  }
 }

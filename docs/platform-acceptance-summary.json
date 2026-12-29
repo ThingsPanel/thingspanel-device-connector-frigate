@@ -1,0 +1,29 @@
+{
+  "platform": "local ThingsPanel CE 1.4.10",
+  "scope": "dedicated tenant, normal REST-created template/events/device/scene; synthetic source handler operator binding fixture; not managed runtime installation",
+  "device": {
+    "device_type": "1",
+    "protocol_type": "MQTT",
+    "device_conn_type": "A",
+    "enabled": true,
+    "active": true,
+    "credential_mode": "username only",
+    "mqtt_connack": 0
+  },
+  "definition_readback": {
+    "event_models": 5,
+    "scene_and_alarm": true
+  },
+  "native_transport": "QoS1 PUBACK observed, not business acknowledgement",
+  "scoped_read_only_aggregates": {
+    "state_transition_processed": 1,
+    "event_receipts": 0,
+    "telemetry_receipts": 0,
+    "quarantine": 0,
+    "event_datas": 0,
+    "dedicated_scene_executions": 0
+  },
+  "handler_live_fixture": "telemetry current returned no keys; failed, not counted as end-to-end pass",
+  "conclusion": "not verified",
+  "external_action": "platform service maintainer must inspect ordinary device standard-topic ingress route/worker; plugin task did not modify shared services or signing directory"
+}
