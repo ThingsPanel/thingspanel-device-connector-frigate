@@ -232,3 +232,34 @@ func TestAckMismatchAndOversizeAreRejected(t *testing.T) {
 		t.Fatal("oversize event accepted")
 	}
 }
+
+// A vehicle fixture verifies the public rule parameters independently of the
+// person fixtures used for transport fault injection.
+func TestVehicleRuleEventContract(t *testing.T) {
+	e, err := openEngine(filepath.Join(t.TempDir(), "vehicle.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw := []byte(`{"type":"new","before":{"false_positive":true},"after":{"id":"synthetic-car-1","camera":"driveway","label":"car","frame_time":101,"start_time":100,"top_score":0.93,"false_positive":false,"current_zones":["gate"]}}`)
+	if err = e.apply("driveway", raw); err != nil {
+		t.Fatal(err)
+	}
+	got := drain(t, e)
+	if len(got) != 2 || got[0].Method != "object_start" || got[1].Method != "zone_enter" {
+		t.Fatalf("vehicle event methods = %#v", got)
+	}
+	for _, m := range got {
+		if m.Params["label"] != "car" || m.Params["camera"] != "driveway" || m.Params["event_id"] != "synthetic-car-1" {
+			t.Fatalf("vehicle rule parameters = %#v", m.Params)
+		}
+	}
+	if got[1].Params["zone"] != "gate" {
+		t.Fatalf("vehicle zone = %#v", got[1].Params)
+	}
+	if err = e.apply("driveway", raw); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := e.peek(); ok {
+		t.Fatal("duplicate vehicle fixture emitted another rule event")
+	}
+}
