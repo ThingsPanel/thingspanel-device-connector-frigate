@@ -1,0 +1,14 @@
+{
+  "http": 200,
+  "code": 0,
+  "id": "df9f777d-9fff-4cfa-b2d7-2170bf2bed3b",
+  "status": "pending",
+  "plugin_id": "frigate",
+  "version": "1.0.0",
+  "image": "ghcr.io/thingspanel/thingspanel-device-connector-frigate@sha256:147f573bf11eae86074090ba94667105ae89c9c9f59c39580c5d7031cbc01ef5",
+  "category": "device",
+  "submitted_at": "2026-12-29T00:34:15.378877Z",
+  "readback_input_differences": [],
+  "authorization": "existing signed-in user session; no credentials exported or created",
+  "approved": false
+}

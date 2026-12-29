@@ -1,0 +1,14 @@
+{
+  "local_schema": "pass",
+  "plugin_id": "frigate",
+  "version": "1.0.0",
+  "image": "ghcr.io/thingspanel/thingspanel-device-connector-frigate@sha256:147f573bf11eae86074090ba94667105ae89c9c9f59c39580c5d7031cbc01ef5",
+  "architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "bytes": 3505,
+  "manifest_sha256": "550ef5d8ed4e8685f7d0f5d7c8a4d69ce79c5eb18100b6cd82c2a835bdda906e",
+  "authenticated_existing_version_check": "404 via existing same-origin browser login",
+  "submission": "ready"
+}
