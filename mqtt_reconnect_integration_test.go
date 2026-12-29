@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -40,11 +39,16 @@ func TestMQTTBrokerReconnect(t *testing.T) {
 	if err := os.WriteFile(conf, []byte(fmt.Sprintf("listener %d 127.0.0.1\nallow_anonymous true\npersistence false\n", port)), 0600); err != nil {
 		t.Fatal(err)
 	}
+	brokerLog, err := os.Create(filepath.Join(tmp, "broker.log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer brokerLog.Close()
 	startBroker := func() *exec.Cmd {
 		t.Helper()
 		cmd := exec.Command(bin, "-c", conf)
-		cmd.Stdout = io.Discard
-		cmd.Stderr = io.Discard
+		cmd.Stdout = brokerLog
+		cmd.Stderr = brokerLog
 		if err := cmd.Start(); err != nil {
 			t.Fatalf("start isolated mosquitto: %v", err)
 		}
@@ -75,6 +79,8 @@ func TestMQTTBrokerReconnect(t *testing.T) {
 			case <-time.After(100 * time.Millisecond):
 			}
 		}
+		raw, _ := os.ReadFile(filepath.Join(tmp, "broker.log"))
+		t.Logf("broker startup diagnostics: %.2000s", raw)
 		t.Fatalf("timed out waiting for broker %s", label)
 	}
 	waitBroker("startup")
