@@ -10,5 +10,7 @@
   "readback_code": 0,
   "readback_input_differences": [],
   "self_approved": false,
-  "payload_sha256": "550ef5d8ed4e8685f7d0f5d7c8a4d69ce79c5eb18100b6cd82c2a835bdda906e"
+  "payload_sha256": "550ef5d8ed4e8685f7d0f5d7c8a4d69ce79c5eb18100b6cd82c2a835bdda906e",
+  "latest_status_verified_at": "2026-12-29T08:53:51.427923+08:00",
+  "latest_status_verification": "fresh approval page, pending selected, exact frigate/1.0.0 single row"
 }

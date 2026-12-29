@@ -9,3 +9,8 @@
 SDK v1.1.0 原始模块没有 LICENSE。[SDK PR #1](https://github.com/ThingsPanel/device-connector-sdk-go/pull/1) 已合并，固定提交 `01080bb994fe7c1f882da1a1d90f127b42854413` 中的 LICENSE_SCOPE 明确授权旧 v1.1.0 提交 `fa39f24ea7bdcbe781029ec515713e7804250134` 使用 Apache-2.0。将两份许可随镜像分发，未变更 SDK pin、旧标签或 go.sum。
 
 依赖清单和通知见 [THIRD_PARTY_NOTICES](../THIRD_PARTY_NOTICES.md) 与 `licenses/`。品牌名称只用于说明互操作对象，不使用 Frigate 标志或宣称官方认证。
+
+## 固定上游源码快照
+
+- [blakeblackshear/frigate](https://github.com/blakeblackshear/frigate/tree/e0780014718b952771387a121e2efa1d3b6638d4)：固定源码提交 `e0780014718b952771387a121e2efa1d3b6638d4`；许可文件证据见上述固定blob。
+- [blakeblackshear/frigate-hass-integration](https://github.com/blakeblackshear/frigate-hass-integration/tree/b6b4982abe1d809bbe40b038cef512429b7e1d23)：固定源码提交 `b6b4982abe1d809bbe40b038cef512429b7e1d23`；许可文件证据见上述固定blob。
