@@ -1,0 +1,10 @@
+FROM scratch
+ARG TARGETARCH
+COPY bin/${TARGETARCH}/app /app
+COPY --chown=65534:65534 state/ /data/
+COPY ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY licenses/ /licenses/
+USER 65534:65534
+ENV FRIGATE_STATE_DIR=/data
+EXPOSE 9001
+ENTRYPOINT ["/app"]

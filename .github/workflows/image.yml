@@ -1,0 +1,85 @@
+name: Verify and publish connector image
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['*.go', 'go.mod', 'go.sum', 'licenses/**', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'Dockerfile.release', '.github/workflows/image.yml']
+permissions:
+  contents: read
+  packages: write
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version: '1.26.2'
+          cache: true
+      - name: Verify with an isolated MQTT broker
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq mosquitto
+          printf 'listener 59283 127.0.0.1\nallow_anonymous true\npersistence false\n' > "$RUNNER_TEMP/frigate-mosquitto.conf"
+          mosquitto -c "$RUNNER_TEMP/frigate-mosquitto.conf" > "$RUNNER_TEMP/frigate-mosquitto.log" 2>&1 &
+          for i in $(seq 1 20); do if bash -c 'echo >/dev/tcp/127.0.0.1/59283' 2>/dev/null; then break; fi; sleep 0.2; done
+          GOMAXPROCS=2 FRIGATE_TEST_MQTT=tcp://127.0.0.1:59283 FRIGATE_TEST_BROKER_BIN=$(command -v mosquitto) go test -race -count=1 -v ./... | tee "$RUNNER_TEMP/frigate-tests.txt"
+          go vet ./...
+      - name: Compile both architectures and collect notices
+        run: |
+          mkdir -p image-context/bin/amd64 image-context/bin/arm64 image-context/state image-context/licenses
+          for arch in amd64 arm64; do
+            CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath -buildvcs=false -ldflags='-s -w' -o image-context/bin/$arch/app .
+          done
+          cp -R licenses/. image-context/licenses/
+          cp LICENSE THIRD_PARTY_NOTICES.md image-context/licenses/
+          cp /etc/ssl/certs/ca-certificates.crt image-context/ca-certificates.crt
+          if test -f /usr/share/doc/ca-certificates/copyright; then cp /usr/share/doc/ca-certificates/copyright image-context/licenses/ca-certificates-copyright; fi
+          if test -f /usr/share/common-licenses/MPL-2.0; then cp /usr/share/common-licenses/MPL-2.0 image-context/licenses/MPL-2.0; fi
+          cp Dockerfile.release image-context/Dockerfile
+          sha256sum image-context/bin/*/app > "$RUNNER_TEMP/frigate-binaries.txt"
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish fixed-version multiarchitecture image
+        run: |
+          docker buildx build --platform linux/amd64,linux/arm64 --provenance=mode=max --sbom=true \
+            --label org.opencontainers.image.source="https://github.com/${GITHUB_REPOSITORY}" \
+            --label org.opencontainers.image.revision="$GITHUB_SHA" \
+            --label org.opencontainers.image.licenses='MIT AND Apache-2.0 AND BSD-3-Clause AND BSD-2-Clause AND (EPL-2.0 OR BSD-3-Clause)' \
+            --tag ghcr.io/thingspanel/thingspanel-device-connector-frigate:1.0.0 \
+            --metadata-file "$RUNNER_TEMP/frigate-image-metadata.json" --push image-context
+          docker buildx imagetools inspect ghcr.io/thingspanel/thingspanel-device-connector-frigate:1.0.0 > "$RUNNER_TEMP/frigate-image.txt"
+      - name: Verify immutable image as an unprivileged read-only container
+        run: |
+          digest=$(jq -r '.["containerimage.digest"]' "$RUNNER_TEMP/frigate-image-metadata.json")
+          image="ghcr.io/thingspanel/thingspanel-device-connector-frigate@$digest"
+          docker pull "$image"
+          docker volume create frigate-smoke-state
+          docker run -d --name frigate-smoke --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --memory 128m --cpus 0.25 --mount type=volume,source=frigate-smoke-state,target=/data \
+            -p 127.0.0.1:59101:9001 -e CONNECTOR_SERVICE_IDENTIFIER=frigate \
+            -e CONNECTOR_INSTANCE_ID=frigate-smoke "$image"
+          curl --fail --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:59101/health | tee "$RUNNER_TEMP/frigate-health.json"
+          docker inspect --format 'user={{.Config.User}} readonly={{.HostConfig.ReadonlyRootfs}} memory={{.HostConfig.Memory}} privileged={{.HostConfig.Privileged}}' frigate-smoke | tee "$RUNNER_TEMP/frigate-container.txt"
+          docker cp frigate-smoke:/licenses "$RUNNER_TEMP/inspected-licenses"
+          test -s "$RUNNER_TEMP/inspected-licenses/sdk/LICENSE_SCOPE.md"
+          test -s "$RUNNER_TEMP/inspected-licenses/go-LICENSE"
+          docker stop frigate-smoke
+          if docker run --rm --read-only -e CONNECTOR_SERVICE_IDENTIFIER=frigate -e CONNECTOR_INSTANCE_ID=without-state "$image"; then
+            echo 'Unexpected success without persistent writable state'; exit 1
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frigate-release-evidence
+          path: |
+            ${{ runner.temp }}/frigate-tests.txt
+            ${{ runner.temp }}/frigate-binaries.txt
+            ${{ runner.temp }}/frigate-image-metadata.json
+            ${{ runner.temp }}/frigate-image.txt
+            ${{ runner.temp }}/frigate-health.json
+            ${{ runner.temp }}/frigate-container.txt

@@ -1,0 +1,25 @@
+apiVersion: device-connector/v1alpha1
+kind: DeviceConnectorManifest
+metadata:
+  name: frigate
+  displayName: "Frigate 摄像头事件接入"
+  connectorKey: frigate
+  version: "1.0.0"
+spec:
+  image: ghcr.io/thingspanel/thingspanel-device-connector-frigate:1.0.0
+  httpPort: 9001
+  healthCheckPath: /health
+  mqttTopicPrefix: "plugin/frigate/"
+  deviceTypeSupport: direct
+  httpCallbacksEnabled: true
+  additionalInfo:
+    integration_kind: service_access
+    persistent_state_required: "/data (UID/GID 65534, exclusive per instance)"
+  envVars:
+    SERVICE_SYNC_INTERVAL: "60s"
+    FRIGATE_STATE_DIR: "/data"
+  resources:
+    cpuRequest: "50m"
+    memoryRequest: "32Mi"
+    cpuLimit: "250m"
+    memoryLimit: "128Mi"

@@ -1,0 +1,38 @@
+{
+  "id": "frigate",
+  "version": "1.0.0",
+  "kind": "service",
+  "description": "Frigate read-only camera detection metadata; requires persistent /data, current Agent integration requires maintainer support",
+  "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "image_platform": "linux/arm64",
+  "entrypoint": "/app",
+  "args": [],
+  "env": [
+    "CONNECTOR_SERVICE_IDENTIFIER=frigate",
+    "CONNECTOR_INSTANCE_ID=frigate-unique-instance",
+    "THINGSPANEL_BACKEND_URL=http://backend:9999",
+    "TP_MQTT_BROKER=tcp://broker:1883",
+    "FRIGATE_STATE_DIR=/data"
+  ],
+  "health": {
+    "port": 9001,
+    "path": "/health"
+  },
+  "platform": {
+    "binding": "none",
+    "service_identifier": "frigate",
+    "http_port": 9001,
+    "service_plugin": {
+      "name": "Frigate",
+      "service_type": 2,
+      "description": "Frigate camera detection metadata",
+      "config": {
+        "sub_topic_prefix": "plugin/frigate/",
+        "http_address": "{alias}:{http_port}"
+      }
+    }
+  },
+  "identity": {
+    "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+  }
+}

@@ -1,0 +1,12 @@
+.DS_Store
+*.private.*
+.env
+.env.*
+qa/work/
+artifacts/
+/data/
+*.test
+frigate-connector
+qa/platform-probe.md
+__pycache__/
+qa/
